@@ -1,10 +1,10 @@
-// HSE Society — Taahhütname ayarları
+// HSE Community — Taahhütname ayarları
 // Etkinlik bilgileri linkten de gelebilir: ?etkinlik=...&tarih=2026-12-20&duzenleyen=...
 // Linkte olmayanlar burada yazılan varsayılanlardan alınır; ikisinde de yoksa öğrenciye sorulur.
 window.TAAHHUT_CONFIG = {
-  etkinlik: "",
-  tarih: "",          // YYYY-AA-GG biçiminde, ör. "2026-12-20"
-  duzenleyen: "HSE Society",
+  etkinlik: "Yeşilay Genel Merkezi Sepetçiler Kasrı Gezisi",
+  tarih: "2026-12-14", // YYYY-AA-GG biçiminde, ör. "2026-12-20"
+  duzenleyen: "HSE Community ve Yeşilay",
 
   // Google Apps Script web uygulaması adresi (README'deki adımlarla alınır).
   // Boş bırakılırsa Drive'a kayıt yapılmaz, öğrenci sadece PDF'i indirir.

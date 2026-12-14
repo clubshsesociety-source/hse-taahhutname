@@ -211,7 +211,7 @@
     var shot = await html2canvas($("a4"), { scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false });
     var pdf = new window.jspdf.jsPDF({ unit: "pt", format: "a4", compress: true });
     pdf.addImage(shot.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 595.28, 841.89);
-    pdf.setProperties({ title: "Taahhütname - " + v.ad, subject: v.etkinlik, creator: "HSE Society" });
+    pdf.setProperties({ title: "Taahhütname - " + v.ad, subject: v.etkinlik, creator: "HSE Community" });
     return pdf.output("blob");
   }
 

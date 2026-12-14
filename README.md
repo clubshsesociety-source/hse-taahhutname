@@ -1,4 +1,4 @@
-# HSE Society: Online Etkinlik Taahhütnamesi
+# HSE Community: Online Etkinlik Taahhütnamesi
 
 Katılımcılar taahhütnameyi telefondan doldurup parmaklarıyla imzalar. Site, orijinal Özyeğin taahhütnamesinin düzeninde imzalı bir PDF üretir.
 

@@ -1,5 +1,5 @@
 /**
- * HSE Society — Taahhütname kayıt servisi (Google Apps Script)
+ * HSE Community — Taahhütname kayıt servisi (Google Apps Script)
  * Siteden gelen imzalı PDF'i Drive'a kaydeder, tabloya satır ekler,
  * isterseniz öğrenciye ve kulübe e-posta gönderir.
  * Kurulum: README.md, "Drive'a kayıt" bölümü.
@@ -49,9 +49,9 @@ function doPost(e) {
       MailApp.sendEmail({
         to: d.eposta,
         subject: subject,
-        body: 'Merhaba ' + d.ad + ',\n\n' + d.etkinlik + ' etkinliği için imzaladığınız taahhütname ektedir.\n\nHSE Society',
+        body: 'Merhaba ' + d.ad + ',\n\n' + d.etkinlik + ' etkinliği için imzaladığınız taahhütname ektedir.\n\nHSE Community',
         attachments: [file.getBlob()],
-        name: 'HSE Society'
+        name: 'HSE Community'
       });
     }
     if (NOTIFY_EMAIL) {
@@ -64,7 +64,7 @@ function doPost(e) {
 }
 
 function doGet() {
-  return json_({ ok: true, service: 'HSE Society taahhütname' });
+  return json_({ ok: true, service: 'HSE Community taahhütname' });
 }
 
 function getSheet_(root) {
