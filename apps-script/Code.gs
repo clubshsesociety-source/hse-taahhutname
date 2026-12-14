@@ -1,16 +1,13 @@
 /**
  * HSE Community — Taahhütname kayıt servisi (Google Apps Script)
  * Siteden gelen imzalı PDF'i Drive'a kaydeder, tabloya satır ekler,
- * isterseniz öğrenciye ve kulübe e-posta gönderir.
+ * isterseniz kulübe bildirim e-postası gönderir.
  * Kurulum: README.md, "Drive'a kayıt" bölümü.
  */
 
 // Taahhütnamelerin toplanacağı Drive klasörünün kimliği
 // (klasör adresindeki .../folders/BURASI kısmı)
 const FOLDER_ID = 'BURAYA_KLASOR_ID';
-
-// Öğrenciye PDF'in bir kopyasını e-postayla gönder
-const SEND_COPY_TO_STUDENT = true;
 
 // Her yeni taahhütnamede bildirim alacak adres (boş bırakılabilir)
 const NOTIFY_EMAIL = '';
@@ -37,7 +34,7 @@ function doPost(e) {
       file = eventFolder.createFile(blob);
       sheet = getSheet_(root);
       sheet.appendRow([
-        new Date(), d.ad, d.bolum, "'" + d.no, d.eposta || '',
+        new Date(), d.ad, d.bolum, d.no,
         d.etkinlik, d.tarih || '', d.duzenleyen || '', file.getUrl()
       ]);
     } finally {
@@ -45,15 +42,6 @@ function doPost(e) {
     }
 
     const subject = 'Taahhütname - ' + d.ad + ' - ' + d.etkinlik;
-    if (SEND_COPY_TO_STUDENT && d.eposta && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.eposta)) {
-      MailApp.sendEmail({
-        to: d.eposta,
-        subject: subject,
-        body: 'Merhaba ' + d.ad + ',\n\n' + d.etkinlik + ' etkinliği için imzaladığınız taahhütname ektedir.\n\nHSE Community',
-        attachments: [file.getBlob()],
-        name: 'HSE Community'
-      });
-    }
     if (NOTIFY_EMAIL) {
       MailApp.sendEmail(NOTIFY_EMAIL, 'Yeni ' + subject, d.ad + ' (' + d.no + ', ' + d.bolum + ')\n' + file.getUrl());
     }
@@ -76,7 +64,7 @@ function getSheet_(root) {
   const ss = SpreadsheetApp.create('Taahhütname Kayıtları');
   DriveApp.getFileById(ss.getId()).moveTo(root);
   const sh = ss.getSheets()[0];
-  sh.appendRow(['Zaman', 'Ad Soyad', 'Bölüm', 'Öğrenci No', 'E-posta', 'Etkinlik', 'Etkinlik Tarihi', 'Düzenleyen', 'PDF']);
+  sh.appendRow(['Zaman', 'Ad Soyad', 'Bölüm', 'Öğrenci No', 'Etkinlik', 'Etkinlik Tarihi', 'Düzenleyen', 'PDF']);
   sh.setFrozenRows(1);
   sh.getRange('1:1').setFontWeight('bold');
   props.setProperty('SHEET_ID', ss.getId());

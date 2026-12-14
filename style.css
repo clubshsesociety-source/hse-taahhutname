@@ -58,7 +58,7 @@ select.bad { border-color: var(--err); }
 select:focus, input:focus { outline: 2px solid var(--brand); outline-offset: 0; border-color: transparent; }
 input.bad { border-color: var(--err); }
 .hint { color: var(--muted); font-weight: 400; font-size: .88rem; }
-.legal { font-family: "Tinos", "Times New Roman", serif; font-size: 1rem; text-align: justify; margin: 0; }
+.legal { font-family: "Times New Roman", "Tinos", serif; font-size: 1rem; text-align: left; margin: 0; }
 .legal b { background: #eef2fb; padding: 0 2px; border-radius: 3px; }
 
 .sig-box { position: relative; border: 1px dashed #9aa4b4; border-radius: 8px; background: #fcfcfd; margin-top: 6px; }
@@ -101,23 +101,28 @@ body.noscroll { overflow: hidden; }
 
 /* ---- PDF sayfası (ekran dışında çizilir) ---- */
 .pdf-stage { position: fixed; left: -10000px; top: 0; }
+/* Ölçüler orijinal Word belgesinden (pt): A4 595,3 x 841,9; sol kenar 70,9, sağ 37,4;
+   Times New Roman 12 pt tek satır aralığı (13,8 pt), başlık 16 pt kalın. Tinos, Times New Roman'ın
+   metrik eşidir: TNR olmayan cihazlarda aynı genişlik ve satır kırılmalarını verir. */
 .a4 {
   position: relative;
-  width: 794px; height: 1123px;
+  width: 595.3pt; height: 841.9pt;
   background: #fff; color: #000;
-  font-family: "Tinos", "Times New Roman", serif;
-  font-size: 16px; line-height: 1.17;
+  font-family: "Times New Roman", "Tinos", serif;
+  font-size: 12pt; line-height: 13.8pt;
 }
-.a4-logo { position: absolute; top: 94px; left: 50%; width: 154px; transform: translateX(-50%); }
-.a4-title { position: absolute; top: 216px; left: 0; right: 0; text-align: center; font-weight: 700; font-size: 21.3px; }
-.a4-rule { position: absolute; top: 246px; left: 95px; right: 95px; border-top: 1px solid #000; }
-.a4-body { position: absolute; top: 288px; left: 95px; right: 95px; margin: 0; text-align: justify; }
-.a4-body b { font-weight: 700; }
-.a4-sign { position: absolute; top: 570px; left: 95px; right: 95px; }
-.a4-name { position: absolute; left: 0; }
-.a4-date { position: absolute; left: 446px; }
-.val { margin-top: 10px; font-weight: 700; white-space: nowrap; }
-.a4-imza { position: absolute; top: 660px; left: 95px; }
-.a4-imza img { display: block; margin-top: 8px; }
-.a4-meta { position: absolute; left: 95px; right: 95px; bottom: 70px; font-size: 11px; color: #555; font-family: Arial, sans-serif; }
-.a4-page { position: absolute; bottom: 40px; left: 0; right: 0; text-align: center; }
+.a4 > * { position: absolute; margin: 0; }
+.a4-logo { top: 70.5pt; left: 257.8pt; width: 113.25pt; height: 33.75pt; }
+.a4-title { top: 159pt; left: 70.9pt; width: 487pt; text-align: center; font-weight: 700; font-size: 16pt; line-height: 18.4pt; }
+.a4-rule { top: 185.5pt; left: 70.9pt; width: 477pt; border-top: 0.75pt solid #000; }
+.a4-body { top: 214.5pt; left: 70.9pt; width: 487pt; text-align: left; }
+.a4-body b { font-weight: 400; } /* doldurulan bilgiler, Word'de noktalı yere yazılmış gibi normal kalınlıkta */
+.a4-sign { top: 425.2pt; left: 70.9pt; width: 487pt; }
+.a4-name, .a4-date { position: absolute; top: 0; }
+.a4-name { left: 0; }
+.a4-date { left: 333.9pt; }
+.val { white-space: nowrap; }
+.a4-imza { top: 480pt; left: 70.9pt; }
+.a4-imza img { display: block; margin-top: 4pt; }
+.a4-meta { top: 770pt; left: 70.9pt; width: 487pt; font-size: 8pt; line-height: 10pt; color: #555; font-family: Arial, "Helvetica", sans-serif; }
+.a4-page { top: 793.5pt; left: 0; width: 595.3pt; text-align: center; }

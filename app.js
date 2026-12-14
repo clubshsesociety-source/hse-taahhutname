@@ -37,7 +37,7 @@
       tarih: event.tarih || g("tarih"),
       duzenleyen: event.duzenleyen || g("duzenleyen"),
       ad: g("ad"), bolum: bolumText(g("bolumSec"), g("bolumDiger")),
-      no: g("no") ? "S" + g("no") : "", eposta: g("eposta")
+      no: g("no") ? "S" + g("no") : ""
     };
   }
 
@@ -89,7 +89,6 @@
   form.addEventListener("input", refresh);
   form.addEventListener("change", refresh);
   refresh();
-  if (!cfg.appsScriptUrl) $("mailHint").textContent = "(isteğe bağlı)";
 
   // ---------- İmza alanı ----------
   var canvas = $("sig"), ctx = canvas.getContext("2d");
@@ -229,7 +228,7 @@
     $("a4Ad").textContent = v.ad;
     $("a4Tarih").textContent = todayTr();
     var stamp = new Date().toLocaleString("tr-TR");
-    $("a4Meta").textContent = "Elektronik olarak imzalanmıştır · " + stamp + (v.eposta ? " · " + v.eposta : "");
+    $("a4Meta").textContent = "Elektronik olarak imzalanmıştır · " + stamp;
     var img = $("a4Sig");
     await new Promise(function (res) { img.onload = res; img.onerror = res; img.src = sigUrl; });
     // 240x96 alana oranı koruyarak sığdır (html2canvas object-fit desteklemiyor)
@@ -282,7 +281,7 @@
         btn.textContent = "Kaydediliyor…";
         try {
           await saveToDrive(v, blob, fileName);
-          msg = "Taahhütnameniz kulübe iletildi." + (v.eposta ? " Bir kopyası " + v.eposta + " adresine gönderildi." : "");
+          msg = "Taahhütnameniz kulübe iletildi. İsterseniz bir kopyasını indirebilirsiniz.";
         } catch (err) {
           msg = "PDF hazır ama kulübe otomatik iletilemedi. Lütfen PDF'i indirip kulübe gönderin.";
           showSend(v, blob, fileName);

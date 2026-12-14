@@ -2,7 +2,7 @@
 
 Katılımcılar taahhütnameyi telefondan doldurup parmaklarıyla imzalar. Site, orijinal Özyeğin taahhütnamesinin düzeninde imzalı bir PDF üretir.
 
-- **Drive bağlıysa:** PDF kulübün Drive klasörüne kaydedilir, "Taahhütname Kayıtları" tablosuna satır eklenir, öğrenciye kopyası e-postayla gider.
+- **Drive bağlıysa:** PDF kulübün Drive klasörüne kaydedilir, "Taahhütname Kayıtları" tablosuna satır eklenir; öğrenci isterse bir kopyasını indirir.
 - **Drive bağlı değilse:** Öğrenci PDF'i indirir. Telefonda "Gönder / Paylaş" ile Mail veya WhatsApp'tan, PDF ekli olarak gönderebilir.
 
 ## Her etkinlik için link
