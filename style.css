@@ -101,7 +101,7 @@ body.noscroll { overflow: hidden; }
 
 /* ---- PDF sayfası (ekran dışında çizilir) ---- */
 .pdf-stage { position: fixed; left: -10000px; top: 0; }
-/* Ölçüler orijinal Word belgesinden (pt): A4 595,3 x 841,9; sol kenar 70,9, sağ 37,4;
+/* Ölçüler orijinal Word belgesinden (pt): A4 595,3 x 841,9; metin genişliği 487 (Word ile aynı satır kırılmaları), sayfada ortalı (iki yanda 54,15);
    Times New Roman 12 pt tek satır aralığı (13,8 pt), başlık 16 pt kalın. Tinos, Times New Roman'ın
    metrik eşidir: TNR olmayan cihazlarda aynı genişlik ve satır kırılmalarını verir. */
 .a4 {
@@ -112,17 +112,17 @@ body.noscroll { overflow: hidden; }
   font-size: 12pt; line-height: 13.8pt;
 }
 .a4 > * { position: absolute; margin: 0; }
-.a4-logo { top: 70.5pt; left: 257.8pt; width: 113.25pt; height: 33.75pt; }
-.a4-title { top: 159pt; left: 70.9pt; width: 487pt; text-align: center; font-weight: 700; font-size: 16pt; line-height: 18.4pt; }
-.a4-rule { top: 185.5pt; left: 70.9pt; width: 477pt; border-top: 0.75pt solid #000; }
-.a4-body { top: 214.5pt; left: 70.9pt; width: 487pt; text-align: left; }
+.a4-logo { top: 70.5pt; left: 241pt; width: 113.25pt; height: 33.75pt; }
+.a4-title { top: 159pt; left: 54.15pt; width: 487pt; text-align: center; font-weight: 700; font-size: 16pt; line-height: 18.4pt; }
+.a4-rule { top: 185.5pt; left: 59.15pt; width: 477pt; border-top: 0.75pt solid #000; }
+.a4-body { top: 214.5pt; left: 54.15pt; width: 487pt; text-align: left; }
 .a4-body b { font-weight: 400; } /* doldurulan bilgiler, Word'de noktalı yere yazılmış gibi normal kalınlıkta */
-.a4-sign { top: 425.2pt; left: 70.9pt; width: 487pt; }
+.a4-sign { top: 425.2pt; left: 54.15pt; width: 487pt; }
 .a4-name, .a4-date { position: absolute; top: 0; }
 .a4-name { left: 0; }
 .a4-date { left: 333.9pt; }
 .val { white-space: nowrap; }
-.a4-imza { top: 480pt; left: 70.9pt; }
+.a4-imza { top: 480pt; left: 54.15pt; }
 .a4-imza img { display: block; margin-top: 4pt; }
-.a4-meta { top: 770pt; left: 70.9pt; width: 487pt; font-size: 8pt; line-height: 10pt; color: #555; font-family: Arial, "Helvetica", sans-serif; }
+.a4-meta { top: 770pt; left: 54.15pt; width: 487pt; font-size: 8pt; line-height: 10pt; color: #555; font-family: Arial, "Helvetica", sans-serif; }
 .a4-page { top: 793.5pt; left: 0; width: 595.3pt; text-align: center; }

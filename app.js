@@ -91,59 +91,111 @@
   refresh();
 
   // ---------- İmza alanı ----------
+  // Yumuşak kalem: noktalar arası ikinci derece eğrilerle (orta noktalardan geçerek) çizilir,
+  // kalınlık çizim hızına göre değişir (hızlı = ince, yavaş = biraz kalın), dolma kalem hissi verir.
   var canvas = $("sig"), ctx = canvas.getContext("2d");
-  var drawing = false, hasInk = false, last = null, strokes = [], sigW = 0, sigH = 0;
+  var drawing = false, hasInk = false, strokes = [], sigW = 0, sigH = 0;
+  var INK = "#0b1f5c", MIN_W = 0.9, MAX_W = 2.6;
 
   function sizeCanvas() {
     var r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    if (!r.width || !r.height) return;
     canvas.width = Math.round(r.width * dpr);
     canvas.height = Math.round(r.height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#0b1f5c";
     // Kutu boyutu değiştiyse (tam ekran aç/kapa, telefon döndürme) mevcut imzayı
     // oranını koruyarak yeni kutuya taşı; böylece tüm çizgiler hep aynı ölçekte kalır.
     if (sigW && (sigW !== r.width || sigH !== r.height)) {
       var k = Math.min(r.width / sigW, r.height / sigH);
       var ox = (r.width - sigW * k) / 2, oy = (r.height - sigH * k) / 2;
       strokes.forEach(function (s) {
-        s.forEach(function (q) { q.x = ox + q.x * k; q.y = oy + q.y * k; q.w = Math.max(1.2, q.w * Math.sqrt(k)); });
+        s.forEach(function (q) { q.x = ox + q.x * k; q.y = oy + q.y * k; q.w = q.w * Math.sqrt(k); });
       });
     }
     sigW = r.width; sigH = r.height;
     redraw();
   }
+
+  // Bir çizginin i. noktasına kadar olan parçasını çizer. T: nokta dönüşümü, ws: kalınlık çarpanı.
+  function drawPiece(g, pts, i, T, ws, tail) {
+    var mid = function (a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+    g.strokeStyle = INK; g.fillStyle = INK; g.lineCap = "round"; g.lineJoin = "round";
+    var p, q;
+    if (pts.length === 1) { // tek dokunuş: nokta
+      p = T(pts[0]);
+      g.beginPath(); g.arc(p.x, p.y, Math.max(pts[0].w * ws, 0.6) / 2, 0, Math.PI * 2); g.fill();
+      return;
+    }
+    g.beginPath();
+    if (tail) { // son parça: son orta noktadan çizginin bitişine
+      var n = pts.length;
+      p = T(mid(pts[n - 2], pts[n - 1])); q = T(pts[n - 1]);
+      g.lineWidth = pts[n - 1].w * ws;
+      g.moveTo(p.x, p.y); g.lineTo(q.x, q.y);
+    } else if (i === 1) { // ilk parça: başlangıçtan ilk orta noktaya
+      p = T(pts[0]); q = T(mid(pts[0], pts[1]));
+      g.lineWidth = pts[0].w * ws;
+      g.moveTo(p.x, p.y); g.lineTo(q.x, q.y);
+    } else { // orta noktadan orta noktaya, köşe noktası kontrol noktası olarak
+      var a = T(mid(pts[i - 2], pts[i - 1])), c = T(pts[i - 1]), b = T(mid(pts[i - 1], pts[i]));
+      g.lineWidth = pts[i - 1].w * ws;
+      g.moveTo(a.x, a.y); g.quadraticCurveTo(c.x, c.y, b.x, b.y);
+    }
+    g.stroke();
+  }
+  function drawStroke(g, pts, T, ws) {
+    if (pts.length === 1) return drawPiece(g, pts, 0, T, ws);
+    for (var i = 1; i < pts.length; i++) drawPiece(g, pts, i, T, ws);
+    drawPiece(g, pts, 0, T, ws, true);
+  }
+  var ID = function (q) { return q; };
   function redraw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    strokes.forEach(function (s) {
-      for (var i = 1; i < s.length; i++) seg(s[i - 1], s[i]);
-    });
+    strokes.forEach(function (s) { drawStroke(ctx, s, ID, 1); });
   }
-  function seg(a, b) {
-    ctx.lineWidth = b.w;
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-  }
-  function pt(e) {
+
+  function addPoint(e) {
     var r = canvas.getBoundingClientRect();
-    var p = e.pressure && e.pointerType === "pen" ? e.pressure : 0.5;
-    return { x: e.clientX - r.left, y: e.clientY - r.top, w: 1.6 + p * 2 };
+    var x = e.clientX - r.left, y = e.clientY - r.top, t = e.timeStamp || Date.now();
+    var s = strokes[strokes.length - 1], prev = s[s.length - 1];
+    var dist = Math.hypot(x - prev.x, y - prev.y);
+    if (dist < 1.2) return false; // çok yakın noktaları atla: titremeyi önler
+    var v = dist / Math.max(1, t - prev.t); // px/ms
+    var target = e.pointerType === "pen" && e.pressure
+      ? MIN_W + (MAX_W - MIN_W) * e.pressure
+      : Math.max(MIN_W, MAX_W - v * 1.1);
+    var w = prev.w * 0.7 + target * 0.3; // kalınlık yavaş değişsin
+    s.push({ x: x, y: y, t: t, w: w });
+    drawPiece(ctx, s, s.length - 1, ID, 1);
+    return true;
   }
+
   canvas.addEventListener("pointerdown", function (e) {
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
-    drawing = true; last = pt(e);
-    strokes.push([{ x: last.x, y: last.y, w: last.w }]);
-    seg(last, { x: last.x + 0.1, y: last.y + 0.1, w: last.w });
+    drawing = true;
+    var r = canvas.getBoundingClientRect();
+    strokes.push([{ x: e.clientX - r.left, y: e.clientY - r.top, t: e.timeStamp || Date.now(), w: (MIN_W + MAX_W) / 2 }]);
   });
   canvas.addEventListener("pointermove", function (e) {
     if (!drawing) return;
     e.preventDefault();
-    var p = pt(e);
-    seg(last, p); last = p;
-    strokes[strokes.length - 1].push({ x: p.x, y: p.y, w: p.w });
-    if (!hasInk) { hasInk = true; $("sigPh").hidden = true; document.querySelector(".sig-box").classList.remove("bad"); $("error").textContent = ""; }
+    // Telefonlar hareketleri toplu gönderir; aradaki noktaları da al ki eğri akıcı olsun
+    var list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    if (!list.length) list = [e];
+    var added = false;
+    list.forEach(function (ev) { if (addPoint(ev)) added = true; });
+    if (added && !hasInk) { hasInk = true; $("sigPh").hidden = true; document.querySelector(".sig-box").classList.remove("bad"); $("error").textContent = ""; }
   });
-  ["pointerup", "pointercancel", "pointerleave"].forEach(function (t) {
-    canvas.addEventListener(t, function () { drawing = false; });
+  function endStroke() {
+    if (!drawing) return;
+    drawing = false;
+    var s = strokes[strokes.length - 1];
+    if (s) drawPiece(ctx, s, 0, ID, 1, s.length > 1);
+    if (s && s.length === 1) { hasInk = true; $("sigPh").hidden = true; }
+  }
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (t) {
+    canvas.addEventListener(t, endStroke);
   });
   $("clearSig").addEventListener("click", function () {
     strokes = []; hasInk = false; $("sigPh").hidden = false; redraw();
@@ -162,31 +214,21 @@
 
   // Çizim verisinden, ekran boyutundan bağımsız, net bir imza görseli üretir
   function signaturePng() {
-    var lines = strokes;
     var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, lw = 0;
-    lines.forEach(function (l) { l.forEach(function (q) {
+    strokes.forEach(function (l) { l.forEach(function (q) {
       x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); lw = Math.max(lw, q.w);
     }); });
     if (!isFinite(x0)) return null;
     var pad = lw + 4, bw = x1 - x0 + 2 * pad, bh = y1 - y0 + 2 * pad;
-    var OUT_H = 360, sc = Math.min(OUT_H / bh, 900 / bw); // PDF'te ~96px yükseklik için bol çözünürlük
+    var sc = Math.min(360 / bh, 900 / bw); // PDF'teki boyutun ~4 katı çözünürlük
     var c = document.createElement("canvas");
     c.width = Math.ceil(bw * sc); c.height = Math.ceil(bh * sc);
     var g = c.getContext("2d");
-    g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#0b1f5c";
-    // Çizgi kalınlığı imzanın boyutuna göre değil, PDF'teki görünüme göre sabit olsun
-    // (PDF'te imza en fazla 240x96 px alana sığdırılıyor)
+    // PDF'te imza en fazla 240x96 px alana sığdırılıyor; çizgi orada ekrandakine yakın incelikte görünsün
     var shown = Math.min(96 / c.height, 240 / c.width);
-    lines.forEach(function (l) {
-      for (var i = 0; i < l.length; i++) {
-        var a = l[Math.max(0, i - 1)], b = l[i];
-        g.lineWidth = 2.2 / shown;
-        g.beginPath();
-        g.moveTo((a.x - x0 + pad) * sc, (a.y - y0 + pad) * sc);
-        g.lineTo((b.x - x0 + pad) * sc + (i ? 0 : 0.1), (b.y - y0 + pad) * sc);
-        g.stroke();
-      }
-    });
+    var ws = 0.75 / shown;
+    var T = function (q) { return { x: (q.x - x0 + pad) * sc, y: (q.y - y0 + pad) * sc }; };
+    strokes.forEach(function (s) { drawStroke(g, s, T, ws); });
     return c.toDataURL("image/png");
   }
 
