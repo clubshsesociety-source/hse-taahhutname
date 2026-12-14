@@ -98,12 +98,6 @@ body.noscroll { overflow: hidden; }
 .secondary { background: #fff; color: var(--brand); border: 1px solid var(--brand); }
 .actions { display: grid; gap: 10px; }
 .done { text-align: center; }
-.auth { text-align: center; }
-.gsi-btn { display: flex; justify-content: center; min-height: 44px; margin: 14px 0 4px; }
-.warn { background: #fff6e0; border-radius: 8px; padding: 10px 12px; text-align: left; }
-.signed-in { margin: 0 0 14px; text-align: center; color: var(--muted); font-size: .92rem; }
-.signed-in b { color: var(--ink); }
-.signed-in button { background: none; border: 0; color: var(--brand); font: inherit; font-weight: 600; cursor: pointer; padding: 8px 4px; }
 
 /* ---- PDF sayfası (ekran dışında çizilir) ---- */
 .pdf-stage { position: fixed; left: -10000px; top: 0; }

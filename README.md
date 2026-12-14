@@ -14,26 +14,6 @@ Katılımcılar taahhütnameyi telefondan doldurup parmaklarıyla imzalar. Site,
 Link şu biçimde olur: `.../?etkinlik=Kapadokya+Gezisi&tarih=2026-12-20&duzenleyen=HSE+Society`
 Linkte eksik kalan bilgiyi öğrenci formda kendisi doldurur.
 
-## Okul hesabıyla giriş (bir kez kurulur, yaklaşık 5 dakika)
-
-Formu sadece **@ozu.edu.tr** Google hesabıyla giriş yapanlar doldurabilir. Gmail gibi kişisel hesaplar reddedilir. Giriş yapılan hesap PDF'in altına "Google hesabıyla doğrulandı" notu olarak yazılır, Drive kaydında da Google'a tekrar doğrulatılır.
-
-1. <https://console.cloud.google.com> adresine kulübün Google hesabıyla girin. Yeni bir proje açın, ör. **hse-taahhutname**.
-2. **API'ler ve Hizmetler → OAuth izin ekranı**:
-   - Kullanıcı türü: **Harici (External)**
-   - Uygulama adı: *HSE Community Taahhütname*
-   - Destek e-postası: kulübün adresi
-   - Kapsam eklemeyin. Kaydedip **Uygulamayı yayınla (Publish app)** deyin. Sadece temel profil bilgisi istendiği için Google incelemesi gerekmez.
-3. **API'ler ve Hizmetler → Kimlik bilgileri → Kimlik bilgisi oluştur → OAuth istemci kimliği**:
-   - Uygulama türü: **Web uygulaması**
-   - Yetkili JavaScript kaynakları: `https://clubshsesociety-source.github.io`
-   - (Bilgisayarda denemek için ayrıca `http://localhost:8765` ekleyebilirsiniz.)
-4. Verilen `....apps.googleusercontent.com` kimliğini iki yere yazın:
-   - `config.js` → `googleClientId`
-   - `apps-script/Code.gs` → `GOOGLE_CLIENT_ID` (Drive kaydı kullanılıyorsa)
-
-> Instagram veya Facebook'un uygulama içi tarayıcısında Google girişi engellenir. Sayfa bunu algılayıp öğrenciye "Tarayıcıda aç" uyarısı gösterir. QR kod ve WhatsApp linkleri normal tarayıcıda açıldığı için sorun olmaz.
-
 ## Drive'a kayıt (bir kez kurulur, yaklaşık 10 dakika)
 
 Kulübün Google hesabıyla yapın:
