@@ -8,6 +8,7 @@
   --err: #b3261e;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   margin: 0;
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -35,7 +36,26 @@ input:not([type=checkbox]) {
   padding: 10px 12px;
   border: 1px solid var(--line); border-radius: 8px;
 }
-input:focus { outline: 2px solid var(--brand); outline-offset: 0; border-color: transparent; }
+select {
+  display: block; width: 100%; margin-top: 4px;
+  font: inherit; font-weight: 400; color: inherit;
+  padding: 10px 36px 10px 12px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235b6575' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;
+  appearance: none; -webkit-appearance: none;
+}
+select:invalid { color: #8a93a3; }
+select option, select optgroup { color: var(--ink); }
+select.bad { border-color: var(--err); }
+.prefix-input { display: flex; margin-top: 4px; }
+.prefix-input .prefix {
+  display: flex; align-items: center; padding: 0 14px;
+  font-weight: 700; font-size: 1rem; color: var(--ink);
+  background: #eef2fb; border: 1px solid var(--line); border-right: 0;
+  border-radius: 8px 0 0 8px;
+}
+.prefix-input input { margin-top: 0; border-radius: 0 8px 8px 0; }
+select:focus, input:focus { outline: 2px solid var(--brand); outline-offset: 0; border-color: transparent; }
 input.bad { border-color: var(--err); }
 .hint { color: var(--muted); font-weight: 400; font-size: .88rem; }
 .legal { font-family: "Tinos", "Times New Roman", serif; font-size: 1rem; text-align: justify; margin: 0; }
@@ -98,6 +118,6 @@ body.noscroll { overflow: hidden; }
 .a4-date { position: absolute; left: 446px; }
 .val { margin-top: 10px; font-weight: 700; white-space: nowrap; }
 .a4-imza { position: absolute; top: 660px; left: 95px; }
-.a4-imza img { display: block; margin-top: 8px; width: 240px; height: 96px; object-fit: contain; object-position: left center; }
+.a4-imza img { display: block; margin-top: 8px; }
 .a4-meta { position: absolute; left: 95px; right: 95px; bottom: 70px; font-size: 11px; color: #555; font-family: Arial, sans-serif; }
 .a4-page { position: absolute; bottom: 40px; left: 0; right: 0; text-align: center; }

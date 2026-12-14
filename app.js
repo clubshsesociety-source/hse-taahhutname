@@ -36,15 +36,39 @@
       etkinlik: event.etkinlik || g("etkinlik"),
       tarih: event.tarih || g("tarih"),
       duzenleyen: event.duzenleyen || g("duzenleyen"),
-      ad: g("ad"), bolum: g("bolum"), no: g("no"), eposta: g("eposta")
+      ad: g("ad"), bolum: bolumText(g("bolumSec"), g("bolumDiger")),
+      no: g("no") ? "S" + g("no") : "", eposta: g("eposta")
     };
   }
+
+  // Bölüm: listeden seçilen ya da "Diğer" ile yazılan
+  function bolumText(sec, diger) {
+    if (sec === "__diger") return diger;
+    if (sec === "__hazirlik") return "İngilizce Hazırlık Programı";
+    return sec;
+  }
+  var bolumSec = form.elements.bolumSec, bolumDiger = form.elements.bolumDiger;
+  bolumSec.addEventListener("change", function () {
+    var other = bolumSec.value === "__diger";
+    $("bolumDigerWrap").hidden = !other;
+    bolumDiger.required = other;
+    if (other) bolumDiger.focus();
+  });
+
+  // Öğrenci no: başta sabit "S" gösterilir; kutuya sadece rakam girilir
+  var noInput = form.elements.no;
+  noInput.addEventListener("input", function () {
+    var clean = noInput.value.replace(/^\s*s/i, "").replace(/\D/g, "");
+    if (clean !== noInput.value) noInput.value = clean;
+  });
 
   var DOTS = "……………";
   function bodyHtml(v) {
     var b = function (x) { return x ? "<b>" + esc(x) + "</b>" : DOTS; };
     var bolum = v.bolum.replace(/\s+bölümü$/i, "");
-    return "Ben, " + b(bolum) + " Bölümü " + b(v.no) + " numaralı öğrencisi olarak; " +
+    // "Programı" ile bitenlerde (Hazırlık, yüksek lisans vb.) "Bölümü" eklenmez
+    var ek = /program[ıi]$/i.test(bolum) ? " " : " Bölümü ";
+    return "Ben, " + b(bolum) + ek + b(v.no) + " numaralı öğrencisi olarak; " +
       b(trDate(v.tarih)) + " tarihinde " + b(v.duzenleyen) + " tarafından düzenlenen " +
       b(v.etkinlik) + " etkinliğine kendi rıza ve irademle dahil olduğumu belirtir, katılacağım bu etkinlik " +
       "sırasında ve etkinlik ulaşımı sağlanırken meydana gelebilecek herhangi bedeni ve maddi ve manevi " +
@@ -63,6 +87,7 @@
     $("eventLine").textContent = parts.join(" · ");
   }
   form.addEventListener("input", refresh);
+  form.addEventListener("change", refresh);
   refresh();
   if (!cfg.appsScriptUrl) $("mailHint").textContent = "(isteğe bağlı)";
 
@@ -169,8 +194,8 @@
   // ---------- Doğrulama ----------
   function validate() {
     var firstBad = null;
-    form.querySelectorAll("input").forEach(function (i) {
-      var bad = (i.required && (i.type === "checkbox" ? !i.checked : !i.value.trim())) ||
+    form.querySelectorAll("input, select").forEach(function (i) {
+      var bad = (i.required && !i.closest("[hidden]") && (i.type === "checkbox" ? !i.checked : !i.value.trim())) ||
         (i.type === "email" && i.value && !i.checkValidity());
       i.classList.toggle("bad", bad);
       if (bad && !firstBad) firstBad = i;
@@ -207,6 +232,10 @@
     $("a4Meta").textContent = "Elektronik olarak imzalanmıştır · " + stamp + (v.eposta ? " · " + v.eposta : "");
     var img = $("a4Sig");
     await new Promise(function (res) { img.onload = res; img.onerror = res; img.src = sigUrl; });
+    // 240x96 alana oranı koruyarak sığdır (html2canvas object-fit desteklemiyor)
+    var fit = Math.min(240 / img.naturalWidth, 96 / img.naturalHeight);
+    img.style.width = Math.round(img.naturalWidth * fit) + "px";
+    img.style.height = Math.round(img.naturalHeight * fit) + "px";
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     var shot = await html2canvas($("a4"), { scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false });
     var pdf = new window.jspdf.jsPDF({ unit: "pt", format: "a4", compress: true });

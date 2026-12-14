@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Tinos:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="logo.jpg">
 <meta name="theme-color" content="#1d3f8f">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <main class="wrap">
@@ -39,10 +39,60 @@
         <input name="ad" required autocomplete="name">
       </label>
       <label>Bölüm
-        <input name="bolum" required placeholder="ör. Endüstri Mühendisliği" autocomplete="off">
+        <select name="bolumSec" required>
+          <option value="" disabled selected>Bölümünüzü seçin</option>
+          <optgroup label="Mühendislik Fakültesi">
+            <option>Bilgisayar Mühendisliği</option>
+            <option>Elektrik-Elektronik Mühendisliği</option>
+            <option>Endüstri Mühendisliği</option>
+            <option>İnşaat Mühendisliği</option>
+            <option>Makine Mühendisliği</option>
+            <option>Yapay Zeka ve Veri Mühendisliği</option>
+          </optgroup>
+          <optgroup label="İşletme Fakültesi">
+            <option>İşletme</option>
+            <option>Uluslararası Finans</option>
+            <option>Uluslararası İşletmecilik ve Ticaret</option>
+            <option>Girişimcilik</option>
+            <option>Yönetim Bilişim Sistemleri</option>
+          </optgroup>
+          <optgroup label="Mimarlık ve Tasarım Fakültesi">
+            <option>Mimarlık</option>
+            <option>İç Mimarlık</option>
+            <option>Endüstri Ürünleri Tasarımı</option>
+            <option>İletişim Tasarımı</option>
+          </optgroup>
+          <optgroup label="Sosyal Bilimler Fakültesi">
+            <option>İktisat</option>
+            <option>Psikoloji</option>
+            <option>Uluslararası İlişkiler</option>
+            <option>Antropoloji</option>
+          </optgroup>
+          <optgroup label="Hukuk Fakültesi">
+            <option>Hukuk</option>
+          </optgroup>
+          <optgroup label="Havacılık ve Uzay Bilimleri Fakültesi">
+            <option>Havacılık Yönetimi</option>
+            <option>Pilotaj</option>
+          </optgroup>
+          <optgroup label="Uygulamalı Bilimler Fakültesi">
+            <option>Gastronomi ve Mutfak Sanatları</option>
+            <option>Otel Yöneticiliği</option>
+          </optgroup>
+          <optgroup label="Diğer">
+            <option value="__hazirlik">İngilizce Hazırlık Programı</option>
+            <option value="__diger">Diğer (yazınız)</option>
+          </optgroup>
+        </select>
+      </label>
+      <label id="bolumDigerWrap" hidden>Bölümünüz / programınız
+        <input name="bolumDiger" autocomplete="off" placeholder="ör. Mühendislik Yönetimi Yüksek Lisans">
       </label>
       <label>Öğrenci numarası
-        <input name="no" required inputmode="numeric" autocomplete="off">
+        <span class="prefix-input">
+          <span class="prefix" aria-hidden="true">S</span>
+          <input name="no" required inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="012345" aria-label="Öğrenci numarası, S harfinden sonraki rakamlar">
+        </span>
       </label>
       <label>E-posta <span class="hint" id="mailHint">(PDF'in bir kopyası buraya gönderilir)</span>
         <input name="eposta" type="email" autocomplete="email">
@@ -109,7 +159,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="config.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="config.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
