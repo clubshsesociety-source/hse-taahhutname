@@ -357,13 +357,16 @@
       link.href = "#";
       link.onclick = function (e) {
         e.preventDefault();
-        var text = to ? "Alıcı: " + to + "\n" + subject : subject;
-        navigator.share({ files: [file], title: subject, text: text }).catch(function () {});
+        // Web'den hem alıcısı dolu hem ekli e-posta açılamıyor (tarayıcı kısıtı).
+        // Bu yüzden adresi panoya kopyalayıp PDF ekli paylaşım menüsünü açıyoruz.
+        if (to && navigator.clipboard) navigator.clipboard.writeText(to).catch(function () {});
+        navigator.share({ files: [file], title: subject, text: subject }).catch(function () {});
       };
       if (to) {
         $("mailNote").hidden = false;
-        $("mailNote").innerHTML = "Açılan listeden <b>Mail</b> veya <b>Gmail</b>'i seçin, alıcıya <b></b> yazın.";
-        $("mailNote").querySelectorAll("b")[2].textContent = to;
+        $("mailNote").innerHTML = "Düğmeye basınca kulübün adresi kopyalanır ve PDF ekli olarak açılır. " +
+          "<b>Mail</b> veya <b>Gmail</b>'i seçin, <b>Alıcı</b> kutusuna dokunup <b>Yapıştır</b> deyin: <b></b>";
+        $("mailNote").querySelectorAll("b")[4].textContent = to;
         $("copyTo").hidden = false;
       }
     } else if (to) {
