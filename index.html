@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etkinlik Taahhütnamesi — HSE Society</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tinos:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="logo.jpg">
+<meta name="theme-color" content="#1d3f8f">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <img src="logo.jpg" alt="" class="logo">
+    <h1>Etkinlik Taahhütnamesi</h1>
+    <p class="event-line" id="eventLine"></p>
+  </header>
+
+  <form id="form" novalidate>
+    <section class="card" id="eventFields" hidden>
+      <h2>Etkinlik bilgileri</h2>
+      <label data-key="etkinlik">Etkinliğin adı
+        <input name="etkinlik" autocomplete="off">
+      </label>
+      <label data-key="tarih">Etkinlik tarihi
+        <input name="tarih" type="date">
+      </label>
+      <label data-key="duzenleyen">Düzenleyen
+        <input name="duzenleyen" autocomplete="off">
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Bilgileriniz</h2>
+      <label>Ad Soyad
+        <input name="ad" required autocomplete="name">
+      </label>
+      <label>Bölüm
+        <input name="bolum" required placeholder="ör. Endüstri Mühendisliği" autocomplete="off">
+      </label>
+      <label>Öğrenci numarası
+        <input name="no" required inputmode="numeric" autocomplete="off">
+      </label>
+      <label>E-posta <span class="hint" id="mailHint">(PDF'in bir kopyası buraya gönderilir)</span>
+        <input name="eposta" type="email" autocomplete="email">
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Taahhütname metni</h2>
+      <p class="legal" id="legalText"></p>
+    </section>
+
+    <section class="card">
+      <h2>İmza</h2>
+      <p class="hint">Kutunun içine parmağınızla ya da farenizle imzanızı atın.</p>
+      <div class="sig-box">
+        <canvas id="sig"></canvas>
+        <span class="sig-ph" id="sigPh">İmzanız</span>
+      </div>
+      <div class="sig-tools" id="sigTools">
+        <button type="button" class="link" id="clearSig">İmzayı temizle</button>
+        <button type="button" class="link" id="bigSig">Tam ekranda imzala</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <label class="check"><input type="checkbox" name="onay" required>
+        <span>Yukarıdaki taahhütnameyi okudum, anladım; kendi rıza ve irademle kabul ve taahhüt ederim.</span>
+      </label>
+      <label class="check"><input type="checkbox" name="kvkk" required>
+        <span>Kişisel bilgilerimin bu taahhütnamenin düzenlenmesi ve saklanması amacıyla HSE Society tarafından işlenmesini kabul ediyorum.</span>
+      </label>
+      <p class="error" id="error" role="alert"></p>
+      <button type="submit" class="primary" id="submitBtn">İmzala ve PDF oluştur</button>
+    </section>
+  </form>
+
+  <section class="card done" id="done" hidden>
+    <h2>Taahhütnameniz hazır</h2>
+    <p id="doneMsg"></p>
+    <div class="actions">
+      <a class="primary" id="downloadLink" download>PDF'i indir</a>
+      <a class="secondary" id="mailLink" hidden>E-postayla gönder</a>
+    </div>
+    <p class="hint" id="mailNote" hidden>E-posta uygulamanız açılınca indirdiğiniz PDF'i eke eklemeyi unutmayın.</p>
+  </section>
+</main>
+
+<!-- PDF'e dönüştürülen, orijinal belgeyle aynı düzendeki A4 sayfa -->
+<div class="pdf-stage" aria-hidden="true">
+  <div class="a4" id="a4">
+    <img src="logo.jpg" alt="" class="a4-logo">
+    <div class="a4-title">Taahhütname</div>
+    <div class="a4-rule"></div>
+    <p class="a4-body" id="a4Body"></p>
+    <div class="a4-sign">
+      <div class="a4-name"><u>İsim, Soyadı</u><div class="val" id="a4Ad"></div></div>
+      <div class="a4-date"><u>Tarih</u><div class="val" id="a4Tarih"></div></div>
+    </div>
+    <div class="a4-imza">İmza<img id="a4Sig" alt=""></div>
+    <div class="a4-meta" id="a4Meta"></div>
+    <div class="a4-page">1</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

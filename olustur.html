@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Taahhütname linki oluştur — HSE Society</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <img src="logo.jpg" alt="" class="logo">
+    <h1>Etkinlik linki oluştur</h1>
+    <p class="event-line">Etkinlik bilgilerini girin, çıkan linki katılımcılara gönderin.</p>
+  </header>
+  <section class="card">
+    <label>Etkinliğin adı <input id="etkinlik" placeholder="ör. Kapadokya Gezisi"></label>
+    <label>Etkinlik tarihi <input id="tarih" type="date"></label>
+    <label>Düzenleyen <input id="duzenleyen" value="HSE Society"></label>
+  </section>
+  <section class="card">
+    <h2>Katılımcı linki</h2>
+    <input id="out" readonly>
+    <div class="actions" style="margin-top:12px">
+      <button class="primary" id="copy" type="button">Linki kopyala</button>
+      <button class="secondary" id="share" type="button" hidden>Paylaş</button>
+      <a class="secondary" id="open" target="_blank" rel="noopener">Formu aç</a>
+    </div>
+    <p class="hint" id="msg"></p>
+  </section>
+</main>
+<script>
+  var ids = ["etkinlik", "tarih", "duzenleyen"];
+  var base = location.href.replace(/olustur\.html.*$/, "");
+  function build() {
+    var p = new URLSearchParams();
+    ids.forEach(function (k) { var v = document.getElementById(k).value.trim(); if (v) p.set(k, v); });
+    var url = base + (p.toString() ? "?" + p.toString() : "");
+    document.getElementById("out").value = url;
+    document.getElementById("open").href = url;
+    return url;
+  }
+  ids.forEach(function (k) { document.getElementById(k).addEventListener("input", build); });
+  build();
+  document.getElementById("copy").onclick = function () {
+    var url = build();
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
+      function () { document.getElementById("msg").textContent = "Link kopyalandı."; },
+      function () { var o = document.getElementById("out"); o.select(); document.execCommand("copy"); document.getElementById("msg").textContent = "Link kopyalandı."; });
+  };
+  if (navigator.share) {
+    var s = document.getElementById("share");
+    s.hidden = false;
+    s.onclick = function () { navigator.share({ title: "Etkinlik taahhütnamesi", url: build() }).catch(function () {}); };
+  }
+</script>
+</body>
+</html>
