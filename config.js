@@ -6,10 +6,11 @@ window.TAAHHUT_CONFIG = {
   tarih: "2026-12-14", // YYYY-AA-GG biçiminde, ör. "2026-12-20"
   duzenleyen: "HSE Community",
 
-  // Google Apps Script web uygulaması adresi (README'deki adımlarla alınır).
-  // Boş bırakılırsa Drive'a kayıt yapılmaz, öğrenci sadece PDF'i indirir.
+  // Google Apps Script web uygulaması adresi (README, "Kulübe otomatik gönderim").
+  // Doluysa PDF, öğrenci "İmzala"ya basınca kulübün adresine otomatik gönderilir.
+  // Boşsa öğrenci PDF'i indirip kendisi gönderir.
   appsScriptUrl: "",
 
-  // Drive kullanılmıyorsa öğrencinin PDF'i göndereceği e-posta adresi (isteğe bağlı).
-  teslimEposta: ""
+  // Kulübün e-posta adresi: otomatik gönderim yoksa öğrenci PDF'i buraya gönderir.
+  teslimEposta: "clubs.hsesociety@ozu.edu.tr"
 };

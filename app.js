@@ -323,13 +323,13 @@
         btn.textContent = "Kaydediliyor…";
         try {
           await saveToDrive(v, blob, fileName);
-          msg = "Taahhütnameniz kulübe iletildi. İsterseniz bir kopyasını indirebilirsiniz.";
+          msg = "Taahhütnameniz kulübe gönderildi. Teşekkürler! İsterseniz bir kopyasını indirebilirsiniz.";
         } catch (err) {
-          msg = "PDF hazır ama kulübe otomatik iletilemedi. Lütfen PDF'i indirip kulübe gönderin.";
+          msg = "PDF hazır ama otomatik gönderilemedi. Lütfen PDF'i " + (cfg.teslimEposta || "kulübe") + " adresine gönderin.";
           showSend(v, blob, fileName);
         }
       } else {
-        msg = "PDF'i indirin ve kulübe gönderin.";
+        msg = cfg.teslimEposta ? "Son adım: PDF'i " + cfg.teslimEposta + " adresine gönderin." : "PDF'i indirin ve kulübe gönderin.";
         showSend(v, blob, fileName);
       }
       $("doneMsg").textContent = msg;
@@ -344,25 +344,42 @@
     }
   });
 
-  // Telefonda: PDF'i ekli olarak Mail/WhatsApp ile paylaş. Değilse mailto.
+  // Otomatik gönderim yoksa: telefonda PDF'i ekli olarak paylaş (Mail/Gmail seçilir),
+  // ayrıca kulüp adresi dolu bir e-posta taslağı aç.
   function showSend(v, blob, fileName) {
-    var link = $("mailLink");
     var file = new File([blob], fileName, { type: "application/pdf" });
-    var subject = "Taahhütname - " + v.ad + " - " + (v.etkinlik || "");
+    var subject = "Taahhütname - " + v.ad + " (" + v.no + ") - " + (v.etkinlik || "");
+    var to = cfg.teslimEposta || "";
+    var link = $("mailLink");
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       link.hidden = false;
-      link.textContent = "Gönder / Paylaş";
+      link.textContent = to ? "PDF'i e-postayla gönder" : "Gönder / Paylaş";
       link.href = "#";
       link.onclick = function (e) {
         e.preventDefault();
-        navigator.share({ files: [file], title: subject, text: subject }).catch(function () {});
+        var text = to ? "Alıcı: " + to + "\n" + subject : subject;
+        navigator.share({ files: [file], title: subject, text: text }).catch(function () {});
       };
-    } else if (cfg.teslimEposta) {
+      if (to) {
+        $("mailNote").hidden = false;
+        $("mailNote").innerHTML = "Açılan listeden <b>Mail</b> veya <b>Gmail</b>'i seçin, alıcıya <b></b> yazın.";
+        $("mailNote").querySelectorAll("b")[2].textContent = to;
+        $("copyTo").hidden = false;
+      }
+    } else if (to) {
       link.hidden = false;
-      link.textContent = "E-postayla gönder";
-      link.href = "mailto:" + cfg.teslimEposta + "?subject=" + encodeURIComponent(subject) +
+      link.textContent = "E-posta taslağını aç";
+      link.href = "mailto:" + to + "?subject=" + encodeURIComponent(subject) +
         "&body=" + encodeURIComponent("Merhaba,\n\nİmzalı taahhütnamem ektedir.\n\n" + v.ad + " (" + v.no + ")");
+      link.onclick = null;
       $("mailNote").hidden = false;
+      $("mailNote").textContent = "Önce PDF'i indirin; e-posta açılınca indirdiğiniz PDF'i eke ekleyin.";
+      $("copyTo").hidden = false;
     }
   }
+  $("copyTo").addEventListener("click", function () {
+    var to = cfg.teslimEposta;
+    var done = function () { $("copyTo").textContent = "Adres kopyalandı ✓"; };
+    if (navigator.clipboard) navigator.clipboard.writeText(to).then(done, done); else done();
+  });
 })();
