@@ -160,6 +160,81 @@
   window.addEventListener("resize", sizeCanvas);
   sizeCanvas();
 
+  // ---------- Okul hesabıyla giriş (Google) ----------
+  // googleClientId tanımlıysa form, sadece izinli alan adındaki (ozu.edu.tr) bir Google
+  // hesabıyla giriş yapılınca açılır. Drive'a kayıtta kimlik Apps Script'te Google'a ayrıca doğrulatılır.
+  var auth = null;
+  var domain = (cfg.izinliAlanAdi || "").toLowerCase();
+
+  function decodeJwt(t) {
+    var p = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    var bin = atob(p + "===".slice((p.length + 3) % 4));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function showForm(on) {
+    form.hidden = !on;
+    $("authCard").hidden = on;
+    $("signedIn").hidden = !on;
+    if (on) requestAnimationFrame(sizeCanvas);
+  }
+
+  function onCredential(resp) {
+    var p;
+    try { p = decodeJwt(resp.credential); } catch (e) { p = {}; }
+    var email = String(p.email || "").toLowerCase();
+    var ok = p.email_verified && email.slice(-(domain.length + 1)) === "@" + domain &&
+      (!p.hd || p.hd.toLowerCase() === domain);
+    if (!ok) {
+      $("authError").textContent = (email ? email + " ile giriş yapıldı. " : "") +
+        "Lütfen @" + domain + " uzantılı okul hesabınızı seçin.";
+      if (window.google) google.accounts.id.disableAutoSelect();
+      return;
+    }
+    auth = { email: email, token: resp.credential, exp: p.exp };
+    $("authError").textContent = "";
+    var si = $("signedIn");
+    si.innerHTML = "<b></b> ile giriş yapıldı · <button type='button'>Hesabı değiştir</button>";
+    si.querySelector("b").textContent = email;
+    si.querySelector("button").onclick = function () {
+      auth = null;
+      if (window.google) google.accounts.id.disableAutoSelect();
+      showForm(false);
+    };
+    if (!form.elements.ad.value && p.name) { form.elements.ad.value = p.name; refresh(); }
+    showForm(true);
+  }
+
+  function initGoogle() {
+    google.accounts.id.initialize({
+      client_id: cfg.googleClientId,
+      callback: onCredential,
+      hd: domain,               // hesap seçicide okul hesaplarını öne çıkarır
+      ux_mode: "popup",
+      context: "signin",
+      itp_support: true
+    });
+    google.accounts.id.renderButton($("gsiBtn"), {
+      type: "standard", theme: "filled_blue", size: "large", shape: "pill",
+      text: "signin_with", locale: "tr", width: Math.min(320, $("gsiBtn").clientWidth || 320)
+    });
+  }
+
+  if (cfg.googleClientId) {
+    $("authDomain").textContent = "@" + domain;
+    showForm(false);
+    if (/Instagram|FBAN|FBAV|FB_IAB|Line\/|Snapchat|TikTok|musical_ly/i.test(navigator.userAgent)) {
+      $("inAppWarn").hidden = false;
+    }
+    (function waitGsi(n) {
+      if (window.google && google.accounts && google.accounts.id) return initGoogle();
+      if (n > 100) { $("authError").textContent = "Google girişi yüklenemedi. Sayfayı yenileyin."; return; }
+      setTimeout(function () { waitGsi(n + 1); }, 100);
+    })(0);
+  }
+
   // Çizim verisinden, ekran boyutundan bağımsız, net bir imza görseli üretir
   function signaturePng() {
     var lines = strokes;
@@ -228,7 +303,8 @@
     $("a4Ad").textContent = v.ad;
     $("a4Tarih").textContent = todayTr();
     var stamp = new Date().toLocaleString("tr-TR");
-    $("a4Meta").textContent = "Elektronik olarak imzalanmıştır · " + stamp;
+    $("a4Meta").textContent = "Elektronik olarak imzalanmıştır · " + stamp +
+      (auth ? " · Google hesabıyla doğrulandı: " + auth.email : "");
     var img = $("a4Sig");
     await new Promise(function (res) { img.onload = res; img.onerror = res; img.src = sigUrl; });
     // 240x96 alana oranı koruyarak sığdır (html2canvas object-fit desteklemiyor)
@@ -254,7 +330,8 @@
 
   async function saveToDrive(v, blob, fileName) {
     var body = JSON.stringify(Object.assign({}, v, {
-      tarih: trDate(v.tarih), imzaTarihi: todayTr(), fileName: fileName, pdf: await blobToBase64(blob)
+      tarih: trDate(v.tarih), imzaTarihi: todayTr(), fileName: fileName, pdf: await blobToBase64(blob),
+      idToken: auth ? auth.token : ""
     }));
     // text/plain: tarayıcı CORS ön kontrolü yapmaz, Apps Script doğrudan kabul eder
     var r = await fetch(cfg.appsScriptUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body });
@@ -266,6 +343,12 @@
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
     if (!validate()) return;
+    // Google oturum belgesi 1 saat geçerli; süresi dolduysa (Drive kaydı reddedilmesin) yeniden giriş iste
+    if (cfg.googleClientId && cfg.appsScriptUrl && (!auth || auth.exp * 1000 < Date.now() + 60000)) {
+      $("authError").textContent = "Oturumunuzun süresi doldu, lütfen tekrar giriş yapın. Girdiğiniz bilgiler korunur.";
+      auth = null; showForm(false); window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     var btn = $("submitBtn");
     btn.disabled = true; btn.textContent = "PDF hazırlanıyor…";
     try {

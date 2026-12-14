@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Tinos:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="logo.jpg">
 <meta name="theme-color" content="#1d3f8f">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <main class="wrap">
@@ -18,6 +18,17 @@
     <h1>Etkinlik Taahhütnamesi</h1>
     <p class="event-line" id="eventLine"></p>
   </header>
+
+  <section class="card auth" id="authCard" hidden>
+    <h2>Okul hesabınızla giriş yapın</h2>
+    <p class="hint">Devam etmek için <b id="authDomain">@ozu.edu.tr</b> uzantılı Google hesabınızla giriş yapın.</p>
+    <div id="gsiBtn" class="gsi-btn"></div>
+    <p class="error" id="authError" role="alert"></p>
+    <p class="hint warn" id="inAppWarn" hidden>Instagram, Facebook gibi uygulamaların içindeki tarayıcıda Google girişi çalışmayabilir.
+      Sağ üstteki menüden <b>"Tarayıcıda aç"</b> seçeneğiyle Safari veya Chrome'da açın.</p>
+  </section>
+
+  <p class="signed-in" id="signedIn" hidden></p>
 
   <form id="form" novalidate>
     <section class="card" id="eventFields" hidden>
@@ -154,9 +165,10 @@
   </div>
 </div>
 
+<script src="https://accounts.google.com/gsi/client" async></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="config.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

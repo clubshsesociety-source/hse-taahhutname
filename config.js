@@ -6,6 +6,11 @@ window.TAAHHUT_CONFIG = {
   tarih: "2026-12-14", // YYYY-AA-GG biçiminde, ör. "2026-12-20"
   duzenleyen: "HSE Community",
 
+  // Okul hesabıyla giriş zorunluluğu. googleClientId boşsa giriş istenmez.
+  // Client ID alma adımları: README, "Okul hesabıyla giriş".
+  googleClientId: "",
+  izinliAlanAdi: "ozu.edu.tr",
+
   // Google Apps Script web uygulaması adresi (README'deki adımlarla alınır).
   // Boş bırakılırsa Drive'a kayıt yapılmaz, öğrenci sadece PDF'i indirir.
   appsScriptUrl: "",
