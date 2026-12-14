@@ -344,45 +344,27 @@
     }
   });
 
-  // Otomatik gönderim yoksa: telefonda PDF'i ekli olarak paylaş (Mail/Gmail seçilir),
-  // ayrıca kulüp adresi dolu bir e-posta taslağı aç.
+  // Otomatik gönderim yoksa: telefonda PDF'i ekli olarak paylaş (öğrenci uygulamayı kendisi seçer).
+  // Paylaşım desteklenmiyorsa (çoğu bilgisayar) kulüp adresine e-posta taslağı açılır.
   function showSend(v, blob, fileName) {
     var file = new File([blob], fileName, { type: "application/pdf" });
     var subject = "Taahhütname - " + v.ad + " (" + v.no + ") - " + (v.etkinlik || "");
-    var to = cfg.teslimEposta || "";
     var link = $("mailLink");
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       link.hidden = false;
-      link.textContent = to ? "PDF'i e-postayla gönder" : "Gönder / Paylaş";
+      link.textContent = "Gönder / Paylaş";
       link.href = "#";
       link.onclick = function (e) {
         e.preventDefault();
-        // Web'den hem alıcısı dolu hem ekli e-posta açılamıyor (tarayıcı kısıtı).
-        // Bu yüzden adresi panoya kopyalayıp PDF ekli paylaşım menüsünü açıyoruz.
-        if (to && navigator.clipboard) navigator.clipboard.writeText(to).catch(function () {});
         navigator.share({ files: [file], title: subject, text: subject }).catch(function () {});
       };
-      if (to) {
-        $("mailNote").hidden = false;
-        $("mailNote").innerHTML = "Düğmeye basınca kulübün adresi kopyalanır ve PDF ekli olarak açılır. " +
-          "<b>Mail</b> veya <b>Gmail</b>'i seçin, <b>Alıcı</b> kutusuna dokunup <b>Yapıştır</b> deyin: <b></b>";
-        $("mailNote").querySelectorAll("b")[4].textContent = to;
-        $("copyTo").hidden = false;
-      }
-    } else if (to) {
+    } else if (cfg.teslimEposta) {
       link.hidden = false;
-      link.textContent = "E-posta taslağını aç";
-      link.href = "mailto:" + to + "?subject=" + encodeURIComponent(subject) +
+      link.textContent = "E-postayla gönder";
+      link.href = "mailto:" + cfg.teslimEposta + "?subject=" + encodeURIComponent(subject) +
         "&body=" + encodeURIComponent("Merhaba,\n\nİmzalı taahhütnamem ektedir.\n\n" + v.ad + " (" + v.no + ")");
       link.onclick = null;
       $("mailNote").hidden = false;
-      $("mailNote").textContent = "Önce PDF'i indirin; e-posta açılınca indirdiğiniz PDF'i eke ekleyin.";
-      $("copyTo").hidden = false;
     }
   }
-  $("copyTo").addEventListener("click", function () {
-    var to = cfg.teslimEposta;
-    var done = function () { $("copyTo").textContent = "Adres kopyalandı ✓"; };
-    if (navigator.clipboard) navigator.clipboard.writeText(to).then(done, done); else done();
-  });
 })();
