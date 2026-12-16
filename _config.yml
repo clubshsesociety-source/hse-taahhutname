@@ -1,0 +1,4 @@
+# Site yayında değil: GitHub Pages hiçbir dosyayı yayınlamasın.
+# Siteyi tekrar açmak için bu dosyayı silin.
+exclude:
+  - "*"
